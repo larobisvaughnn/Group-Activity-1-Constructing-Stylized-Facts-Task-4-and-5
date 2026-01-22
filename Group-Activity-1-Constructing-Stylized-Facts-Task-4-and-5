@@ -1,4 +1,192 @@
-TASK 4 
+# task 1: 
+{r}
+# Install and load necessary packages
+if (!require("pwt10")) install.packages("pwt10")
+if (!require("ggplot2")) install.packages("ggplot2")
+if (!require("dplyr")) install.packages("dplyr")
+
+library(pwt10)
+library(ggplot2)
+library(dplyr)
+
+# Load Penn World Table 10.01 data (its the latest one for r)
+data("pwt10.01")
+
+# Define African countries (ISO codes)
+african_countries <- c("DZA", "AGO", "BEN", "BWA", "BFA", "BDI", "CMR", "CPV", 
+                       "CAF", "TCD", "COM", "COG", "COD", "CIV", "DJI", "EGY", 
+                       "GNQ", "ERI", "ETH", "GAB", "GMB", "GHA", "GIN", "GNB", 
+                       "KEN", "LSO", "LBR", "LBY", "MDG", "MWI", "MLI", "MRT", 
+                       "MUS", "MAR", "MOZ", "NAM", "NER", "NGA", "RWA", "STP", 
+                       "SEN", "SYC", "SLE", "SOM", "ZAF", "SSD", "SDN", "SWZ", 
+                       "TZA", "TGO", "TUN", "UGA", "ZMB", "ZWE")
+
+# Filter for African countries in 2010 and create LOG variables
+africa_2010_log <- pwt10.01 %>%
+  filter(isocode %in% african_countries, year == 2010) %>%
+  mutate(
+    gdp_per_capita = rgdpo / pop,
+    con_per_capita = rconna / pop,
+    # Create Log Transformed Variables
+    log_gdp = log(gdp_per_capita),
+    log_con = log(con_per_capita)
+  ) %>%
+  filter(!is.na(log_gdp) & !is.na(log_con))
+
+# Create the Graph
+ggplot(africa_2010_log, aes(x = log_gdp, y = log_con)) +
+  geom_smooth(method = "lm", se = FALSE, color = "brown", linewidth = 0.😎 +
+  
+  # Add text labels instead of points 
+  geom_text(aes(label = isocode), color = "navyblue", size = 3,) +
+  
+  # match the labels and title style
+  labs(
+    y = "log of Real consumption at constant 2021 national prices (in mil. 2021US$)",
+    x = "log of Output-side real GDP at current PPPs (in mil. 2021US$)",
+    title = "Association between Income and Consumption in Africa (2010)"
+  ) +
+  
+  # Not needed but just to mimic the look of the table in the paper
+  theme_minimal() +
+  theme(
+    panel.grid.major = element_line(color = "white", linewidth = 0.5),
+    panel.grid.minor = element_blank(),
+    plot.background = element_rect(fill = "#EAF2F3", color = NA), # Light blueish background
+    panel.background = element_rect(fill = "#EAF2F3", color = NA),
+    axis.title = element_text(size = 12, color = "black"),
+    axis.text = element_text(size = 10, color = "black"),
+    axis.line = element_line(color = "black", linewidth = 0.2)
+  )
+
+# task 2:
+{r}
+# Install and load necessary packages
+if (!require("pwt10")) install.packages("pwt10")
+if (!require("ggplot2")) install.packages("ggplot2")
+if (!require("dplyr")) install.packages("dplyr")
+
+library(pwt10)
+library(ggplot2)
+library(dplyr)
+
+# Load Penn World Table 10.01 data (its the latest one for r)
+data("pwt10.01")
+
+# Define Asian countries (ISO codes)
+# This includes East, South, Southeast, Central, and Western Asia (Middle East)
+asian_countries <- c("AFG", "ARM", "AZE", "BHR", "BGD", "BTN", "BRN", "KHM", 
+                     "CHN", "HKG", "MAC", "IND", "IDN", "IRN", "IRQ", "ISR", 
+                     "JPN", "JOR", "KAZ", "KWT", "KGZ", "LAO", "LBN", "MYS", 
+                     "MDV", "MNG", "MMR", "NPL", "OMN", "PAK", "PHL", "QAT", 
+                     "SAU", "SGP", "KOR", "LKA", "SYR", "TWN", "TJK", "THA", 
+                     "TUR", "TKM", "ARE", "UZB", "VNM", "YEM")
+
+# Filter for Asian countries in 2010 and create LOG variables
+asia_2010_log <- pwt10.01 %>%
+  filter(isocode %in% asian_countries, year == 2010) %>%
+  mutate(
+    gdp_per_capita = rgdpo / pop,
+    con_per_capita = rconna / pop,
+    # Create Log Transformed Variables
+    log_gdp = log(gdp_per_capita),
+    log_con = log(con_per_capita)
+  ) %>%
+  filter(!is.na(log_gdp) & !is.na(log_con))
+
+# Create the Graph for Asia
+ggplot(asia_2010_log, aes(x = log_gdp, y = log_con)) +
+  # Add the regression line (no confidence interval)
+  geom_smooth(method = "lm", se = FALSE, color = "brown", linewidth = 0.😎 +
+  
+  # Add text labels
+  geom_text(aes(label = isocode), color = "navyblue", size = 3,) +
+  
+  # labels for Asia
+  labs(
+    y = "log of Real consumption at constant 2021 national prices (in mil. 2021US$)",
+    x = "log of Output-side real GDP at current PPPs (in mil. 2021US$)",
+    title = "Association between Income and Consumption in Asia (2010)"
+  ) +
+  
+  # Not needed but just to mimic the look of the table in the paper
+  theme_minimal() +
+  theme(
+    panel.grid.major = element_line(color = "white", linewidth = 0.5),
+    panel.grid.minor = element_blank(),
+    plot.background = element_rect(fill = "#EAF2F3", color = NA),
+    panel.background = element_rect(fill = "#EAF2F3", color = NA),
+    axis.title = element_text(size = 12, color = "black"),
+    axis.text = element_text(size = 10, color = "black"),
+    axis.line = element_line(color = "black", linewidth = 0.2),
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 14)
+  )
+
+
+# task 3:
+{r}
+# Install and load necessary packages
+if (!require("pwt10")) install.packages("pwt10")
+if (!require("ggplot2")) install.packages("ggplot2")
+if (!require("dplyr")) install.packages("dplyr")
+
+library(pwt10)
+library(ggplot2)
+library(dplyr)
+
+# Load Penn World Table 10.01
+data("pwt10.01")
+
+# Define ASEAN countries (ISO codes)
+asean_countries <- c("PHL", "THA", "MYS", "IDN", "SGP")
+
+# Filter data for ASEAN countries from 1960 to 2020 and create log variables
+asean_1960_2020_log <- pwt10.01 %>%
+  filter(
+    isocode %in% asean_countries,
+    year >= 1960,
+    year <= 2020
+  ) %>%
+  mutate(
+    gdp_per_capita = rgdpo / pop,
+    con_per_capita = rconna / pop,
+    log_gdp = log(gdp_per_capita),
+    log_con = log(con_per_capita)
+  ) %>%
+  filter(!is.na(log_gdp) & !is.na(log_con))
+
+# Create the graph for ASEAN (1960–2020)
+ggplot(asean_1960_2020_log, aes(x = log_gdp, y = log_con)) +
+  
+  # Scatter points (pooled over time)
+  geom_point(aes(color = isocode), alpha = 0.6, size = 2) +
+  
+  # Pooled regression line
+  geom_smooth(method = "lm", se = FALSE, color = "brown", linewidth = 0.😎 +
+  
+  # Labels
+  labs(
+    x = "log of Output-side real GDP per capita (2017 PPPs)",
+    y = "log of Real consumption per capita (2017 PPPs)",
+    title = "Association between Income and Consumption in ASEAN (1960–2020)",
+    color = "Country"
+  ) +
+  
+  # Theme to mimic paper-style appearance
+  theme_minimal() +
+  theme(
+    panel.grid.major = element_line(color = "white", linewidth = 0.5),
+    panel.grid.minor = element_blank(),
+    plot.background = element_rect(fill = "#EAF2F3", color = NA),
+    panel.background = element_rect(fill = "#EAF2F3", color = NA),
+    axis.title = element_text(size = 12, color = "black"),
+    axis.text = element_text(size = 10, color = "black"),
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 14),
+    legend.position = "right"
+  )
+
+
+# TASK 4 
 
 pwt <- read.csv("pwt110.csv")
 pwt_9020 <- pwt %>%
@@ -30,9 +218,7 @@ ggplot(pwt_wide, aes(x = 1990, y = 2020, label = countrycode)) +
 
 
 
-
-
-TASK 5
+# TASK 5
 
 pwt <- read_excel("pwt110.xlsx", sheet = "Data")
 pwt <- pwt %>%
