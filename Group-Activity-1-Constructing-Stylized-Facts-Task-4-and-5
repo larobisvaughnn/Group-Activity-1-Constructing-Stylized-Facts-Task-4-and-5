@@ -186,67 +186,78 @@ ggplot(asean_1960_2020_log, aes(x = log_gdp, y = log_con)) +
   )
 
 
-# TASK 4 
+# TASK 4
 
-pwt <- read.csv("pwt110.csv")
+pwt <- read.csv("pwt110.csv")  # Load CSV file "pwt110.csv" into a dataframe called pwt
+
 pwt_9020 <- pwt %>%
-     filter(year == 1990 | year == 2020)
+     filter(year == 1990 | year == 2020)  # Filter data to only include years 1990 and 2020
+
 pwt_9020 <- pwt_9020 %>%
-     mutate(gdp_worker = rgdpe / emp,
-            log_gdp_worker = log(gdp_worker))
-pwt_wide <- pwt_9020 %>%
-     select(countrycode, year, log_gdp_worker) %>%
-     tidyr::pivot_wider(
-         names_from = year,
-         values_from = log_gdp_worker
+     mutate(
+         gdp_worker = rgdpe / emp,       # Calculate GDP per worker by dividing real GDP (rgdpe) by employment (emp)
+         log_gdp_worker = log(gdp_worker) # Take the natural log of GDP per worker
      )
+
+pwt_wide <- pwt_9020 %>%
+     select(countrycode, year, log_gdp_worker) %>%  # Select only country code, year, and log GDP per worker columns
+     tidyr::pivot_wider(
+         names_from = year,            # Spread the 'year' values into separate columns
+         values_from = log_gdp_worker  # Fill the new columns with log GDP per worker values
+     )
+
 pwt_wide <- pwt_wide %>%
-     filter(!is.na(1990), !is.na(2020))
-ggplot(pwt_wide, aes(x = 1990, y = 2020, label = countrycode)) +
-     geom_point(size = 0.1, color = "black") +
-     geom_text(size = 3, check_overlap = FALSE) +
-     geom_abline(intercept = 0, slope = 1, linetype = "solid", color = "red") +
-     coord_cartesian(xlim = c(7, 12), ylim = c(7, 12)) +
+     filter(!is.na(`1990`), !is.na(`2020`))  # Remove rows where log GDP per worker is missing for 1990 or 2020
+
+ggplot(pwt_wide, aes(x = `1990`, y = `2020`, label = countrycode)) +  # Create a scatter plot of 1990 vs 2020 log GDP per worker
+     geom_point(size = 0.1, color = "black") +                          # Add points with small size and black color
+     geom_text(size = 3, check_overlap = FALSE) +                        # Add country labels with text size 3
+     geom_abline(intercept = 0, slope = 1, linetype = "solid", color = "red") + # Add 45-degree reference line
+     coord_cartesian(xlim = c(7, 12), ylim = c(7, 12)) +                # Limit axes to range 7-12
      labs(
-         x = "Log GDP per worker in 1990",
-         y = "Log GDP per worker in 2020",
-         title = "Log GDP per worker: 1990 vs 2020"
+         x = "Log GDP per worker in 1990",                              # Label x-axis
+         y = "Log GDP per worker in 2020",                              # Label y-axis
+         title = "Log GDP per worker: 1990 vs 2020"                     # Plot title
      ) +
-     theme_minimal()
-
-
-
+     theme_minimal()  # Use a clean minimal theme for the plot
 
 
 # TASK 5
 
-pwt <- read_excel("pwt110.xlsx", sheet = "Data")
+pwt <- read_excel("pwt110.xlsx", sheet = "Data")  # Load Excel file "pwt110.xlsx", sheet "Data" into pwt
+
 pwt <- pwt %>%
-  filter(year >= 1980, year <= 2020)
+  filter(year >= 1980, year <= 2020)  # Filter data for years 1980 to 2020
+
 pwt <- pwt %>%
-  mutate(gdppc = rgdpe / pop)
+  mutate(gdppc = rgdpe / pop)  # Compute GDP per capita by dividing real GDP by population
+
 pwt <- pwt %>%
-  group_by(countrycode) %>%
-  arrange(year) %>%
-  mutate(g_gdppc = log(gdppc) - log(lag(gdppc)))
+  group_by(countrycode) %>%    # Group data by country
+  arrange(year) %>%            # Arrange rows by year
+  mutate(g_gdppc = log(gdppc) - log(lag(gdppc)))  # Calculate annual growth of GDP per capita (log difference)
+
 pwt <- pwt %>%
-  group_by(countrycode) %>%
-  arrange(year) %>%
-  mutate(g_inv_ratio = log(csh_i) - log(lag(csh_i)))
+  group_by(countrycode) %>%    # Group again by country
+  arrange(year) %>%            # Arrange by year
+  mutate(g_inv_ratio = log(csh_i) - log(lag(csh_i)))  # Calculate annual growth of investment-to-GDP ratio
+
 avg_data <- pwt %>%
   summarise(
-    avg_gdppc_growth = mean(g_gdppc, na.rm = TRUE),
-    avg_inv_growth   = mean(g_inv_ratio, na.rm = TRUE)
+    avg_gdppc_growth = mean(g_gdppc, na.rm = TRUE),  # Compute average GDP per capita growth (1980-2020)
+    avg_inv_growth   = mean(g_inv_ratio, na.rm = TRUE) # Compute average investment ratio growth (1980-2020)
   )
+
 avg_data <- avg_data %>%
-  filter(!is.na(avg_gdppc_growth), !is.na(avg_inv_growth))
-ggplot(avg_data, aes(x = avg_inv_growth, y = avg_gdppc_growth, label = countrycode)) + 
-     geom_point(size = 0.1, color = "blue") +
-     geom_text(size = 3, check_overlap = FALSE) +
-     geom_smooth(method = "lm", se = FALSE, color = "red") +
+  filter(!is.na(avg_gdppc_growth), !is.na(avg_inv_growth))  # Remove rows with missing values
+
+ggplot(avg_data, aes(x = avg_inv_growth, y = avg_gdppc_growth, label = countrycode)) +  # Scatter plot of investment vs GDP growth
+     geom_point(size = 0.1, color = "blue") +  # Add blue points with small size
+     geom_text(size = 3, check_overlap = FALSE) +  # Add country labels
+     geom_smooth(method = "lm", se = FALSE, color = "red") +  # Add linear trend line (no confidence interval)
      labs(
-         x = "Average growth of investment-to-GDP ratio (1980–2020)",
-         y = "Average growth of GDP per capita (1980–2020)",
-         title = "Investment and GDP per capita growth, 1980–2020"
-     )
-theme_minimal()
+         x = "Average growth of investment-to-GDP ratio (1980–2020)",  # X-axis label
+         y = "Average growth of GDP per capita (1980–2020)",            # Y-axis label
+         title = "Investment and GDP per capita growth, 1980–2020"      # Plot title
+     ) +
+     theme_minimal()  # Use minimal theme for clean look
