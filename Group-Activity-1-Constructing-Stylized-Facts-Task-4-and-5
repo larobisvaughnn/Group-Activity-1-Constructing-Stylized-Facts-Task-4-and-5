@@ -35,7 +35,7 @@ africa_2010_log <- pwt10.01 %>%
 
 # Create the Graph
 ggplot(africa_2010_log, aes(x = log_gdp, y = log_con)) +
-  geom_smooth(method = "lm", se = FALSE, color = "brown", linewidth = 0.😎 +
+  geom_smooth(method = "lm", se = FALSE, color = "brown", linewidth = 0.8 ) +
   
   # Add text labels instead of points 
   geom_text(aes(label = isocode), color = "navyblue", size = 3,) +
@@ -97,7 +97,7 @@ asia_2010_log <- pwt10.01 %>%
 # Create the Graph for Asia
 ggplot(asia_2010_log, aes(x = log_gdp, y = log_con)) +
   # Add the regression line (no confidence interval)
-  geom_smooth(method = "lm", se = FALSE, color = "brown", linewidth = 0.😎 +
+  geom_smooth(method = "lm", se = FALSE, color = "brown", linewidth = 0.8 ) +
   
   # Add text labels
   geom_text(aes(label = isocode), color = "navyblue", size = 3,) +
@@ -162,7 +162,7 @@ ggplot(asean_1960_2020_log, aes(x = log_gdp, y = log_con)) +
   geom_point(aes(color = isocode), alpha = 0.6, size = 2) +
   
   # Pooled regression line
-  geom_smooth(method = "lm", se = FALSE, color = "brown", linewidth = 0.😎 +
+  geom_smooth(method = "lm", se = FALSE, color = "brown", linewidth = 0.8 ) +
   
   # Labels
   labs(
